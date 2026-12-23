@@ -1,4 +1,5 @@
 
+
 package edvyro.students;
 
 import java.util.ArrayList;
@@ -7,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
 
 public class StudentService {
 
@@ -17,33 +19,58 @@ public class StudentService {
             new LinkedHashMap<>();
 
     public void add(Student s) {
+
         if (s == null) {
-            throw new ValidationException("Student cannot be empty.");
+            throw new ValidationException(
+                    "Student cannot be empty."
+            );
         }
 
-        validate(s.getId(), s.getName(), s.getCourse(),
-                s.getYear(), s.getMarks());
+        validate(
+                s.getId(),
+                s.getName(),
+                s.getCourse(),
+                s.getYear(),
+                s.getMarks()
+        );
 
         if (students.containsKey(s.getId())) {
-            throw new ValidationException("Student ID already exists.");
+            throw new ValidationException(
+                    "Student ID already exists."
+            );
         }
 
-        students.put(s.getId(), s);
+        Student cleanStudent = new Student(
+                s.getId(),
+                s.getName().trim(),
+                s.getCourse().trim(),
+                s.getYear(),
+                s.getMarks()
+        );
+
+        students.put(cleanStudent.getId(), cleanStudent);
     }
 
+    /** Return all students in insertion order. */
     public List<Student> list() {
         return new ArrayList<>(students.values());
     }
 
+    /** Find a student using ID. */
     public Optional<Student> findById(String id) {
+
         if (id == null) {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(students.get(id.trim()));
+        return Optional.ofNullable(
+                students.get(id.trim())
+        );
     }
 
+    /** Search students by name, ignoring case. */
     public List<Student> searchByName(String text) {
+
         List<Student> result = new ArrayList<>();
 
         if (text == null) {
@@ -53,7 +80,11 @@ public class StudentService {
         String search = text.trim().toLowerCase();
 
         for (Student student : students.values()) {
-            if (student.getName().toLowerCase().contains(search)) {
+
+            if (student.getName()
+                    .toLowerCase()
+                    .contains(search)) {
+
                 result.add(student);
             }
         }
@@ -61,35 +92,60 @@ public class StudentService {
         return result;
     }
 
-    public void update(String id, String name, String course,
-                       int year, int marks) {
+    /** Update an existing student. ID cannot be changed. */
+    public void update(
+            String id,
+            String name,
+            String course,
+            int year,
+            int marks
+    ) {
 
         if (id == null || !students.containsKey(id.trim())) {
-            throw new ValidationException("Student ID not found.");
+            throw new ValidationException(
+                    "Student ID not found."
+            );
         }
 
         String studentId = id.trim();
 
-        validate(studentId, name, course, year, marks);
-
-        Student updated = new Student(
-                studentId, name.trim(), course.trim(), year, marks
+        validate(
+                studentId,
+                name,
+                course,
+                year,
+                marks
         );
 
-        students.put(studentId, updated);
+        Student updatedStudent = new Student(
+                studentId,
+                name.trim(),
+                course.trim(),
+                year,
+                marks
+        );
+
+        students.put(studentId, updatedStudent);
     }
 
+    /** Delete a student using ID. */
     public void delete(String id) {
+
         if (id == null || students.remove(id.trim()) == null) {
-            throw new ValidationException("Student ID not found.");
+            throw new ValidationException(
+                    "Student ID not found."
+            );
         }
     }
 
+    /** Return the total number of students. */
     public int count() {
         return students.size();
     }
 
+    /** Calculate average marks. */
     public double average() {
+
         if (students.isEmpty()) {
             return 0.0;
         }
@@ -103,8 +159,11 @@ public class StudentService {
         return (double) total / students.size();
     }
 
+    /** Return up to three students with highest marks. */
     public List<Student> topThree() {
-        List<Student> result = new ArrayList<>(students.values());
+
+        List<Student> result =
+                new ArrayList<>(students.values());
 
         result.sort(
                 Comparator.comparingInt(Student::getMarks)
@@ -113,12 +172,21 @@ public class StudentService {
         );
 
         return new ArrayList<>(
-                result.subList(0, Math.min(3, result.size()))
+                result.subList(
+                        0,
+                        Math.min(3, result.size())
+                )
         );
     }
 
-    static void validate(String id, String name, String course,
-                         int year, int marks) {
+    /** Validate all student fields in one place. */
+    static void validate(
+            String id,
+            String name,
+            String course,
+            int year,
+            int marks
+    ) {
 
         if (id == null || !id.matches("S\\d{3}")) {
             throw new ValidationException(
@@ -126,14 +194,18 @@ public class StudentService {
             );
         }
 
-        if (name == null || name.trim().length() < 2
+        if (name == null
+                || name.trim().length() < 2
                 || name.trim().length() > 50) {
+
             throw new ValidationException(
                     "Name must be between 2 and 50 characters."
             );
         }
 
-        if (course == null || !COURSES.contains(course.trim())) {
+        if (course == null
+                || !COURSES.contains(course.trim())) {
+
             throw new ValidationException(
                     "Course must be B.Tech, BCA or B.Sc."
             );
@@ -152,4 +224,3 @@ public class StudentService {
         }
     }
 }
-
